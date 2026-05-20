@@ -1,0 +1,30 @@
+package ch1;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.cglib.proxy.Enhancer;
+import org.springframework.cglib.proxy.MethodInterceptor;
+import org.springframework.cglib.proxy.MethodProxy;
+
+import java.lang.reflect.Method;
+
+public class MethodAreaOOM {
+    static class OOMObject{}
+
+    @Test
+    public void methodAreaOOM(){
+        while(true){
+            Enhancer enhancer = new Enhancer();
+            enhancer.setSuperclass(OOMObject.class);
+            enhancer.setUseCache(false);
+            enhancer.setCallback(
+                    new MethodInterceptor(){
+                        public Object intercept(Object o, Method method, Object[] objects, MethodProxy methodProxy) throws Throwable {
+                            return methodProxy.invokeSuper(o, objects);
+                        }
+                    }
+            );
+            enhancer.create();
+        }
+
+    }
+}
